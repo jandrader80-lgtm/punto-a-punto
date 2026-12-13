@@ -1,0 +1,29 @@
+name: Compilar APK de prueba
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Extraer proyecto fuente
+        run: unzip -o punto-a-punto-android-prototipo.zip
+      - name: Compilar APK debug
+        working-directory: projects/punto-a-punto
+        run: bash gradlew assembleDebug --no-daemon --stacktrace
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: punto-a-punto-apk-prueba
+          path: projects/punto-a-punto/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
