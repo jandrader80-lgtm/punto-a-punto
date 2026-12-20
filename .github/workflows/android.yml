@@ -1,8 +1,6 @@
-name: Compilar APK de prueba
+name: Compilar APK ping e icono
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: write
 jobs:
@@ -10,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -20,20 +18,20 @@ jobs:
       - name: Compilar APK debug
         working-directory: projects/punto-a-punto
         run: bash gradlew assembleDebug --no-daemon --stacktrace
-      - name: Guardar APK
+      - name: Guardar APK de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: punto-a-punto-apk-prueba
+          name: punto-a-punto-ping-icono
           path: projects/punto-a-punto/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
-      - name: Publicar descarga directa de prueba
+      - name: Publicar prueba separada
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp projects/punto-a-punto/app/build/outputs/apk/debug/app-debug.apk punto-a-punto-prueba.apk
-          if gh release view v0.1-prueba >/dev/null 2>&1; then
-            gh release upload v0.1-prueba punto-a-punto-prueba.apk --clobber
+          cp projects/punto-a-punto/app/build/outputs/apk/debug/app-debug.apk punto-a-punto-ping-icono.apk
+          if gh release view v0.2-ping-icono >/dev/null 2>&1; then
+            gh release upload v0.2-ping-icono punto-a-punto-ping-icono.apk --clobber
           else
-            gh release create v0.1-prueba punto-a-punto-prueba.apk --prerelease --title 'Punto a Punto - prueba inicial' --notes 'APK de prueba sin validar en teléfonos. No utilizar para emergencias ni para información sensible.'
+            gh release create v0.2-ping-icono punto-a-punto-ping-icono.apk --prerelease --title 'Punto a Punto - prueba con sonido e icono' --notes 'APK de prueba no validada en teléfonos; no apta para emergencias.'
           fi
